@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Food Truck Finder</title>
+</head>
+<body>
+    <h1>Food Truck API Tester</h1>
+
+    <!-- Search by Location -->
+    <h2>Search by Location</h2>
+    <form id="locationForm">
+        Latitude: <input type="number" step="0.0001" id="lat" required><br>
+        Longitude: <input type="number" step="0.0001" id="lng" required><br>
+        Status: 
+        <select id="locationStatus" multiple size="4">
+            <option value="APPROVED" selected>APPROVED</option>
+            <option value="REQUESTED">REQUESTED</option>
+            <option value="EXPIRED">EXPIRED</option>
+            <option value="SUSPEND">SUSPEND</option>
+        </select><br>
+        <button type="submit">Search</button>
+    </form>
+    <pre id="locationResults"></pre>
+
+    <hr>
+
+    <!-- Search by Name -->
+    <h2>Search by Name</h2>
+    <form id="nameForm">
+        Name: <input type="text" id="truckName"  required><br>
+        Status: 
+        <select id="nameStatus" multiple size="4">
+            <option value="APPROVED" selected>APPROVED</option>
+            <option value="REQUESTED">REQUESTED</option>
+            <option value="EXPIRED">EXPIRED</option>
+            <option value="SUSPEND">SUSPEND</option>
+        </select><br>
+        <button type="submit">Search</button>
+    </form>
+    <pre id="nameResults"></pre>
+
+    <hr>
+
+    <!-- Search by Street -->
+    <h2>Search by Street</h2>
+    <form id="streetForm">
+        Street: <input type="text" id="street" required><br>
+        Status: 
+        <select id="streetStatus" multiple size="4">
+            <option value="APPROVED" selected>APPROVED</option>
+            <option value="REQUESTED">REQUESTED</option>
+            <option value="EXPIRED">EXPIRED</option>
+            <option value="SUSPEND">SUSPEND</option>
+        </select><br>
+        <button type="submit">Search</button>
+    </form>
+    <pre id="streetResults"></pre>
+
+    <script>
+        const API_BASE = 'http://localhost:8080';
+
+        function getSelectedStatuses(selectId) {
+            const select = document.getElementById(selectId);
+            return Array.from(select.selectedOptions).map(opt => opt.value);
+        }
+
+        document.getElementById('locationForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const lat = document.getElementById('lat').value;
+            const lng = document.getElementById('lng').value;
+            const statuses = getSelectedStatuses('locationStatus');
+            
+            const params = new URLSearchParams({ latitude: lat, longitude: lng });
+            statuses.forEach(s => params.append('status', s));
+            
+            try {
+                const res = await fetch(`${API_BASE}/search/location?${params}`);
+                const data = await res.json();
+                document.getElementById('locationResults').textContent = JSON.stringify(data, null, 2);
+            } catch (err) {
+                document.getElementById('locationResults').textContent = 'Error: ' + err;
+            }
+        };
+
+        document.getElementById('nameForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('truckName').value;
+            const statuses = getSelectedStatuses('nameStatus');
+            
+            const params = new URLSearchParams({ name });
+            statuses.forEach(s => params.append('status', s));
+            
+            try {
+                const res = await fetch(`${API_BASE}/search/name?${params}`);
+                const data = await res.json();
+                document.getElementById('nameResults').textContent = JSON.stringify(data, null, 2);
+            } catch (err) {
+                document.getElementById('nameResults').textContent = 'Error: ' + err;
+            }
+        };
+
+        document.getElementById('streetForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const street = document.getElementById('street').value;
+            const statuses = getSelectedStatuses('streetStatus');
+            
+            const params = new URLSearchParams({ street });
+            statuses.forEach(s => params.append('status', s));
+            
+            try {
+                const res = await fetch(`${API_BASE}/search/street?${params}`);
+                const data = await res.json();
+                document.getElementById('streetResults').textContent = JSON.stringify(data, null, 2);
+            } catch (err) {
+                document.getElementById('streetResults').textContent = 'Error: ' + err;
+            }
+        };
+    </script>
+</body>
+</html>
+
